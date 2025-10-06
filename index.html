@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Clock Stream - 24/7</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            overflow: hidden;
+        }
+        
+        .clock-container {
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .time-display {
+            font-size: 200px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .date-display {
+            font-size: 60px;
+            font-weight: bold;
+            color: #333333;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .timezone-display {
+            font-size: 40px;
+            font-weight: normal;
+            color: #666666;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 20px;
+            height: 20px;
+            background-color: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .time-display { font-size: 150px; }
+            .date-display { font-size: 45px; }
+            .timezone-display { font-size: 30px; }
+        }
+        
+        @media (max-width: 800px) {
+            .time-display { font-size: 100px; }
+            .date-display { font-size: 30px; }
+            .timezone-display { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="status-indicator"></div>
+    <div class="clock-container">
+        <div class="time-display" id="timeDisplay">00:00:00</div>
+        <div class="date-display" id="dateDisplay">Loading...</div>
+        <div class="timezone-display" id="timezoneDisplay">UTC</div>
+    </div>
+
+    <script>
+        // Clock functionality
+        function updateClock() {
+            const now = new Date();
+            
+            // Format time (24-hour format)
+            const time = now.toLocaleTimeString('en-US', {
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            // Format date
+            const date = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Get timezone
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            
+            // Update display
+            document.getElementById('timeDisplay').textContent = time;
+            document.getElementById('dateDisplay').textContent = date;
+            document.getElementById('timezoneDisplay').textContent = timezone;
+        }
+        
+        // Update clock immediately and then every second
+        updateClock();
+        setInterval(updateClock, 1000);
+        
+        // Prevent context menu and selection for cleaner stream
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('selectstart', e => e.preventDefault());
+        
+        // Keep page active (prevent sleep)
+        let lastActivity = Date.now();
+        document.addEventListener('mousemove', () => lastActivity = Date.now());
+        document.addEventListener('keypress', () => lastActivity = Date.now());
+        
+        // Check for inactivity every 30 seconds
+        setInterval(() => {
+            if (Date.now() - lastActivity > 30000) {
+                // Simulate activity to prevent sleep
+                document.dispatchEvent(new Event('mousemove'));
+            }
+        }, 30000);
+        
+        // Console log for debugging
+        console.log('Live Clock Stream initialized at:', new Date().toISOString());
+    </script>
+</body>
+</html>
